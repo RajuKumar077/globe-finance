@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GlobeFinance — World Economic Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gb:rgba(6,9,20,0.9);
+  --gb2:rgba(255,255,255,0.06);
+  --gb3:rgba(255,255,255,0.03);
+  --gbd:rgba(255,255,255,0.07);
+  --ab:#4f8ef7;--ac:#00d4ff;--ag:#00e676;--aa:#ffb300;--ar:#ff4444;--ap:#b06fff;
+  --tp:rgba(255,255,255,0.95);--ts:rgba(255,255,255,0.5);--tm:rgba(255,255,255,0.22);
+}
+html,body{width:100%;height:100%;background:#020408;color:var(--tp);font-family:'Inter',sans-serif;overflow:hidden;user-select:none;}
+
+/* LOADING */
+#ld{position:fixed;inset:0;background:#020408;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .9s ease;}
+#ld.out{opacity:0;pointer-events:none;}
+.ll{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;background:linear-gradient(135deg,var(--ac),var(--ab));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:28px;letter-spacing:-1px;}
+.lr{width:50px;height:50px;border-radius:50%;border:2px solid rgba(79,142,247,.12);border-top-color:var(--ab);animation:spin 1s linear infinite;}
+.lb{width:220px;height:2px;background:rgba(255,255,255,.04);border-radius:1px;margin-top:18px;overflow:hidden;}
+.lbf{height:100%;background:linear-gradient(90deg,var(--ab),var(--ac));animation:lf 2.5s ease forwards;}
+.ls{margin-top:14px;font-size:11px;color:var(--tm);letter-spacing:.1em;text-transform:uppercase;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes lf{0%{width:0}60%{width:65%}100%{width:100%}}
+
+/* NAVBAR */
+#nb{position:fixed;top:0;left:0;right:0;height:56px;z-index:400;display:flex;align-items:center;gap:12px;padding:0 20px;background:rgba(2,4,8,.82);backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--gbd);}
+#logo{font-family:'Syne',sans-serif;font-weight:800;font-size:17px;background:linear-gradient(135deg,var(--ac),var(--ab));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-.5px;white-space:nowrap;}
+#sw{flex:1;max-width:280px;position:relative;}
+#si{width:100%;height:33px;background:rgba(255,255,255,.05);border:1px solid var(--gbd);border-radius:8px;color:#fff;font-size:13px;padding:0 10px 0 30px;outline:none;transition:border-color .2s;font-family:'Inter',sans-serif;}
+#si:focus{border-color:rgba(79,142,247,.55);background:rgba(255,255,255,.08);}
+#sic{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.3;font-size:12px;pointer-events:none;}
+#sr{position:absolute;top:39px;left:0;right:0;background:rgba(6,10,22,.98);border:1px solid var(--gbd);border-radius:10px;overflow:hidden;z-index:600;display:none;box-shadow:0 16px 40px rgba(0,0,0,.7);}
+.sri{padding:9px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .12s;}
+.sri:hover{background:rgba(79,142,247,.1);}
+.nbtn{height:30px;padding:0 12px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--gbd);color:var(--ts);font-size:12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;white-space:nowrap;}
+.nbtn:hover,.nbtn.on{background:rgba(79,142,247,.15);border-color:rgba(79,142,247,.4);color:var(--ab);}
+#hmsel{display:none;height:30px;padding:0 8px;border-radius:6px;background:#0d1225;border:1px solid var(--gbd);color:#e8eaf6;font-size:12px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;padding-right:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b7db3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
+#hmsel.show{display:block;}
+#hmsel option{background:#0d1225;color:#e8eaf6;font-family:'Inter',sans-serif;}
+.hmleg{display:none;align-items:center;gap:6px;font-size:10px;color:var(--ts);}
+.hmleg.show{display:flex;}
+.hmbar{width:72px;height:4px;border-radius:2px;background:linear-gradient(to right,#1a3f8f,#4f8ef7,#00d4ff,#00e676,#ffb300,#ff4444);}
+
+/* GLOBE */
+#gw{position:fixed;inset:0;top:56px;bottom:40px;}
+#gw canvas{display:block;width:100%!important;height:100%!important;}
+
+/* TOOLTIP */
+#tip{position:fixed;pointer-events:none;z-index:500;background:rgba(4,8,18,.95);border:1px solid var(--gbd);backdrop-filter:blur(12px);padding:8px 13px;border-radius:10px;font-size:12px;display:none;box-shadow:0 8px 28px rgba(0,0,0,.55);}
+.tn{font-weight:600;font-size:13px;margin-bottom:2px;}
+.ts{color:var(--ts);}
+
+/* PANEL */
+#pan{position:fixed;right:20px;top:68px;width:348px;max-height:calc(100vh - 112px);overflow-y:auto;background:var(--gb);border:1px solid var(--gbd);border-radius:18px;backdrop-filter:blur(36px) saturate(200%);box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 28px 80px rgba(0,0,0,.7);display:none;z-index:300;}
+#pan::-webkit-scrollbar{width:3px;}
+#pan::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
+#pan.in{animation:pin .38s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes pin{from{opacity:0;transform:translateX(22px) scale(.96)}to{opacity:1;transform:none}}
+.ph{padding:16px 17px 13px;border-bottom:1px solid var(--gbd);display:flex;align-items:flex-start;gap:11px;position:sticky;top:0;z-index:5;background:rgba(4,7,16,.92);backdrop-filter:blur(20px);border-radius:18px 18px 0 0;}
+.pfl{font-size:32px;line-height:1;flex-shrink:0;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));}
+.pi{flex:1;min-width:0;}
+.pn{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.1;}
+.prg{font-size:11px;color:var(--ts);margin-top:3px;}
+.pcl{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.07);border:none;cursor:pointer;color:var(--ts);font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.pcl:hover{background:rgba(255,255,255,.15);color:#fff;}
+.pb{padding:13px 17px 17px;}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+.mc{background:var(--gb3);border:1px solid rgba(255,255,255,.055);border-radius:11px;padding:10px 12px;}
+.mc:hover{border-color:rgba(255,255,255,.11);}
+.ml{font-size:9px;text-transform:uppercase;letter-spacing:.09em;color:var(--tm);margin-bottom:4px;}
+.mv{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;letter-spacing:-.4px;}
+.sec{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--tm);margin:12px 0 7px;display:flex;align-items:center;gap:7px;}
+.sec::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05);}
+.spw{background:var(--gb3);border:1px solid var(--gbd);border-radius:11px;padding:10px;margin-bottom:12px;}
+.spl{font-size:10px;color:var(--ts);margin-bottom:6px;}
+.sentw{background:var(--gb3);border:1px solid var(--gbd);border-radius:11px;padding:10px;margin-bottom:12px;}
+.sentr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.sentl{font-size:11px;color:var(--ts);}
+.bdg{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.bp{background:rgba(0,230,118,.1);color:var(--ag);border:1px solid rgba(0,230,118,.2);}
+.bn{background:rgba(255,68,68,.09);color:var(--ar);border:1px solid rgba(255,68,68,.17);}
+.bx{background:rgba(255,255,255,.05);color:var(--ts);border:1px solid var(--gbd);}
+.stk{height:4px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;}
+.stkf{height:100%;border-radius:2px;transition:width .7s ease;}
+.trw{display:flex;gap:8px;margin-bottom:12px;}
+.tc{flex:1;background:var(--gb3);border:1px solid var(--gbd);border-radius:11px;padding:10px;}
+.th2{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);margin-bottom:5px;}
+.ti{font-size:11px;color:var(--ts);padding:2px 0;display:flex;align-items:center;gap:5px;}
+.td{width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.aib{background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(0,212,255,.04));border:1px solid rgba(79,142,247,.17);border-radius:11px;padding:12px;}
+.aihd{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ab);}
+.aidot{width:6px;height:6px;border-radius:50%;background:var(--ac);animation:pulse 1.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.aitx{font-size:12px;line-height:1.7;color:rgba(255,255,255,.73);}
+.cmpb{width:100%;margin-top:11px;height:35px;background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.22);border-radius:9px;color:var(--ab);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+.cmpb:hover{background:rgba(79,142,247,.16);border-color:rgba(79,142,247,.45);}
+
+/* COMPARE PANEL */
+#cmp{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:var(--gb);border:1px solid var(--gbd);border-radius:14px;backdrop-filter:blur(32px);box-shadow:0 20px 60px rgba(0,0,0,.65);padding:13px 17px;display:none;z-index:400;min-width:560px;max-width:92vw;position:fixed;}
+#cmp h3{font-family:'Syne',sans-serif;font-size:12px;margin-bottom:9px;color:var(--ts);}
+.cmpg{display:flex;gap:9px;overflow-x:auto;}
+.cmpc{flex:0 0 150px;background:var(--gb3);border:1px solid var(--gbd);border-radius:10px;padding:11px;}
+.cmpcn{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;margin-bottom:7px;}
+.cmprow{display:flex;justify-content:space-between;font-size:10px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.cmprl{color:var(--tm);}
+.cmpx{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--ts);cursor:pointer;font-size:15px;}
+
+/* STATS BAR */
+#sb{position:fixed;bottom:0;left:0;right:0;height:40px;background:rgba(2,4,8,.88);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 18px;z-index:300;overflow-x:auto;overflow-y:hidden;gap:0;scrollbar-width:none;}
+#sb::-webkit-scrollbar{display:none;}
+.sbll{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--tm);margin-right:8px;}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--ag);animation:blink 2s ease-in-out infinite;flex-shrink:0;margin-right:6px;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.si2{display:flex;align-items:center;gap:6px;padding:0 14px;border-right:1px solid rgba(255,255,255,.05);font-size:11px;white-space:nowrap;}
+.st2{color:var(--ts);}
+.sv{font-weight:600;font-family:'Syne',sans-serif;transition:color .3s,transform .25s;}
+
+/* HINT */
+#hint{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tm);background:rgba(4,8,18,.75);backdrop-filter:blur(8px);border:1px solid var(--gbd);border-radius:20px;padding:5px 14px;pointer-events:none;animation:hf 5.5s ease forwards;}
+@keyframes hf{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<div id="ld">
+  <div class="ll">GlobeFinance</div>
+  <div class="lr"></div>
+  <div class="lb"><div class="lbf"></div></div>
+  <div class="ls">Loading Earth satellite imagery...</div>
+</div>
+
+<nav id="nb">
+  <div id="logo">GlobeFinance</div>
+  <div id="sw">
+    <span id="sic">🔍</span>
+    <input id="si" type="text" placeholder="Search any country..." autocomplete="off"/>
+    <div id="sr"></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:7px;margin-left:auto;">
+    <button class="nbtn" id="hmbtn" onclick="toggleHM()">🌡 Heatmap</button>
+    <select id="hmsel" onchange="changeHM(this.value)">
+      <option value="gdp">GDP</option>
+      <option value="inflation">Inflation</option>
+      <option value="debt">Debt/GDP</option>
+      <option value="popg">Pop Growth</option>
+    </select>
+    <div class="hmleg" id="hmleg">
+      <span style="font-size:10px">Low</span><div class="hmbar"></div><span style="font-size:10px">High</span>
+    </div>
+    <button class="nbtn" onclick="toggleCmp()">⚖ Compare</button>
+  </div>
+</nav>
+
+<div id="gw"></div>
+
+<div id="tip"><div class="tn" id="ttn"></div><div class="ts" id="tts"></div></div>
+
+<div id="pan">
+  <div class="ph">
+    <div class="pfl" id="pfl">🌍</div>
+    <div class="pi">
+      <div class="pn" id="pnm">—</div>
+      <div class="prg" id="prg">—</div>
+    </div>
+    <button class="pcl" onclick="closePan()">✕</button>
+  </div>
+  <div class="pb">
+    <div class="mg" id="mg"></div>
+    <div class="sec" id="gdpTrendLabel">GDP Trend (Latest 8 Years)</div>
+    <div class="spw"><canvas id="spk" height="52"></canvas></div>
+    <div class="sec">Market Sentiment</div>
+    <div class="sentw" id="sentw"></div>
+    <div class="sec">Trade</div>
+    <div class="trw" id="trw"></div>
+    <div class="sec">Economic Brief</div>
+    <div class="aib"><div class="aihd"><div class="aidot"></div>Source-backed Brief</div><div class="aitx" id="aitx">Loading latest macro data...</div></div>
+    <button class="cmpb" onclick="addCmp()">+ Add to Compare</button>
+  </div>
+</div>
+
+<div id="cmp" style="position:fixed;">
+  <button class="cmpx" onclick="document.getElementById('cmp').style.display='none'">✕</button>
+  <h3>📊 Country Comparison</h3>
+  <div class="cmpg" id="cmpg"></div>
+</div>
+
+<div id="sb">
+  <span class="sbll">Markets Live</span><div class="ldot"></div>
+  <div class="si2"><span class="st2">EUR/USD</span><span class="sv" id="t0" style="color:var(--ag)">1.0924</span></div>
+  <div class="si2"><span class="st2">GBP/USD</span><span class="sv" id="t1" style="color:var(--ag)">1.2641</span></div>
+  <div class="si2"><span class="st2">USD/JPY</span><span class="sv" id="t2" style="color:var(--ar)">149.82</span></div>
+  <div class="si2"><span class="st2">BTC/USD</span><span class="sv" id="t3" style="color:var(--aa)">68,241</span></div>
+  <div class="si2"><span class="st2">USD/INR</span><span class="sv" id="t4" style="color:var(--ag)">83.10</span></div>
+  <div class="si2"><span class="st2">USD/CNY</span><span class="sv" id="t5" style="color:var(--ag)">7.24</span></div>
+  <div class="si2"><span class="st2">ETH/USD</span><span class="sv" id="t6" style="color:var(--aa)">3,520</span></div>
+  <div class="si2"><span class="st2">SOL/USD</span><span class="sv" id="t7" style="color:var(--aa)">178</span></div>
+  <div class="si2"><span class="st2">BNB/USD</span><span class="sv" id="t8" style="color:var(--ab)">595</span></div>
+  <div class="si2"><span class="st2">XRP/USD</span><span class="sv" id="t9" style="color:var(--aa)">0.62</span></div>
+  <div class="si2"><span class="st2">ADA/USD</span><span class="sv" id="t10" style="color:var(--aa)">0.58</span></div>
+  <div class="si2"><span class="st2">DOGE/USD</span><span class="sv" id="t11" style="color:var(--ab)">0.15</span></div>
+</div>
+
+<div id="hint">🌍 Drag to rotate · Scroll to zoom · Click any country to explore</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://unpkg.com/three-globe@2.30.0/dist/three-globe.min.js"></script>
+<script>
+// ═══════════════════════════════════════
+// COUNTRY DATA
+// ═══════════════════════════════════════
+const CD = {
+  US:{n:"United States",f:"🇺🇸",r:"North America",gdp:"$27.4T",gdpN:27400,inf:"3.2%",infN:3.2,dbt:"129%",dbtN:129,pop:"335M",pg:"0.5%",cur:"USD",fx:"1.000",idx:"S&P 5,234",idc:"+0.82%",ex:["🖥 Technology","✈️ Aircraft","🌽 Agriculture"],im:["📦 Consumer Goods","🛢 Oil","🚗 Vehicles"],snt:0.72,sl:"Positive",h:[21400,22996,21433,23315,25463,25744,26950,27400],sum:"World's largest economy driven by technology, finance, and services. Fed rate policy continues managing inflation while employment remains near historic lows. AI investment is surging across the entire tech sector.",lat:38,lon:-97},
+  CN:{n:"China",f:"🇨🇳",r:"East Asia",gdp:"$17.7T",gdpN:17700,inf:"0.3%",infN:0.3,dbt:"83%",dbtN:83,pop:"1.41B",pg:"-0.1%",cur:"CNY",fx:"7.24",idx:"SSE 3,041",idc:"-0.31%",ex:["🏭 Electronics","⚙️ Machinery","👕 Textiles"],im:["🛢 Oil","💎 Ores","🌾 Food"],snt:0.41,sl:"Neutral",h:[14280,16600,18100,17960,18100,17700,17500,17700],sum:"Second-largest economy navigating a property sector slowdown and deflationary pressures. Export growth remains a key driver while domestic consumption recovery is gradual. Belt and Road expands global trade influence.",lat:35,lon:105},
+  DE:{n:"Germany",f:"🇩🇪",r:"Western Europe",gdp:"$4.1T",gdpN:4100,inf:"2.9%",infN:2.9,dbt:"66%",dbtN:66,pop:"84.4M",pg:"0.2%",cur:"EUR",fx:"1.09",idx:"DAX 18,492",idc:"+0.45%",ex:["🚗 Vehicles","⚙️ Machinery","💊 Chemicals"],im:["🛢 Energy","📦 Electronics","🌾 Food"],snt:0.58,sl:"Neutral",h:[3890,3570,4260,4260,4082,3867,4120,4100],sum:"Europe's largest economy recovering from an energy shock. Manufacturing slowly rebounds as the automotive sector transforms toward EVs. Labor market remains tight with historically low unemployment.",lat:51,lon:10},
+  JP:{n:"Japan",f:"🇯🇵",r:"East Asia",gdp:"$4.2T",gdpN:4200,inf:"2.8%",infN:2.8,dbt:"255%",dbtN:255,pop:"124M",pg:"-0.5%",cur:"JPY",fx:"149.8",idx:"Nikkei 38,041",idc:"+0.12%",ex:["🚗 Vehicles","⚙️ Electronics","🤖 Robotics"],im:["🛢 Oil","🌾 Food","💎 Materials"],snt:0.62,sl:"Positive",h:[5060,4940,4230,4940,4230,4940,4230,4200],sum:"Japan shows resilience with the Nikkei at 34-year highs. BOJ's historic shift from negative rates marks a new era. Aging population remains a structural headwind while weak yen boosts export competitiveness.",lat:36,lon:138},
+  GB:{n:"United Kingdom",f:"🇬🇧",r:"Western Europe",gdp:"$3.1T",gdpN:3100,inf:"4.0%",infN:4.0,dbt:"102%",dbtN:102,pop:"67.7M",pg:"0.4%",cur:"GBP",fx:"0.79",idx:"FTSE 7,922",idc:"+0.28%",ex:["✈️ Aerospace","💊 Pharma","💰 Finance"],im:["🛢 Energy","🚗 Vehicles","📦 Goods"],snt:0.48,sl:"Neutral",h:[2850,2760,3130,3200,3070,3080,3100,3100],sum:"UK navigating post-Brexit adjustments with services dominating output. Inflation above target but falling as Bank of England holds rates. London retains global financial hub status despite EU access changes.",lat:55,lon:-3},
+  IN:{n:"India",f:"🇮🇳",r:"South Asia",gdp:"$3.7T",gdpN:3700,inf:"5.1%",infN:5.1,dbt:"82%",dbtN:82,pop:"1.43B",pg:"0.9%",cur:"INR",fx:"83.1",idx:"SENSEX 73,142",idc:"+0.91%",ex:["💊 Pharma","💎 Gems","🖥 IT Services"],im:["🛢 Oil","⚡ Gold","⚙️ Machinery"],snt:0.81,sl:"Very Positive",h:[2660,2660,3180,3390,3470,3550,3630,3700],sum:"World's fastest-growing major economy, projected to become 3rd largest by 2027. Digital infrastructure, demographic dividend, and manufacturing expansion drive 7%+ growth. UPI digital payments revolution transforming commerce.",lat:20,lon:78},
+  FR:{n:"France",f:"🇫🇷",r:"Western Europe",gdp:"$2.9T",gdpN:2900,inf:"3.1%",infN:3.1,dbt:"111%",dbtN:111,pop:"68.1M",pg:"0.3%",cur:"EUR",fx:"1.09",idx:"CAC 8,065",idc:"+0.18%",ex:["✈️ Aerospace","🍷 Luxury","💊 Pharma"],im:["🛢 Energy","📦 Goods","⚙️ Electronics"],snt:0.53,sl:"Neutral",h:[2720,2630,2940,2780,2780,2923,2900,2900],sum:"France benefits from strong luxury exports and aerospace leadership. Paris attracts financial firms post-Brexit. Nuclear energy provides stable baseload supporting the green transition investment program.",lat:46,lon:2},
+  BR:{n:"Brazil",f:"🇧🇷",r:"South America",gdp:"$2.1T",gdpN:2100,inf:"4.6%",infN:4.6,dbt:"87%",dbtN:87,pop:"215M",pg:"0.7%",cur:"BRL",fx:"4.97",idx:"IBOV 128,400",idc:"+0.42%",ex:["🌾 Soybeans","🛢 Oil","🐂 Beef"],im:["⚙️ Machinery","⚡ Electronics","🧪 Chemicals"],snt:0.61,sl:"Positive",h:[1870,1440,1440,1649,1920,1920,2080,2100],sum:"Latin America's largest economy. Commodity exports remain strong with soy, oil, and beef leading. Amazon deforestation reduction attracting ESG investment. Strong domestic consumption drives internal growth.",lat:-14,lon:-51},
+  CA:{n:"Canada",f:"🇨🇦",r:"North America",gdp:"$2.1T",gdpN:2100,inf:"3.4%",infN:3.4,dbt:"107%",dbtN:107,pop:"39.6M",pg:"2.7%",cur:"CAD",fx:"1.36",idx:"TSX 21,800",idc:"+0.15%",ex:["🛢 Oil","🌲 Lumber","🌾 Wheat"],im:["🚗 Vehicles","⚙️ Machinery","🖥 Electronics"],snt:0.64,sl:"Positive",h:[1740,1643,1979,2200,1988,2140,2090,2100],sum:"Resource-rich economy benefiting from high commodity prices. Housing affordability is a challenge amid immigration-driven population growth. Among first G7 central banks signaling rate cuts as inflation normalizes.",lat:60,lon:-96},
+  AU:{n:"Australia",f:"🇦🇺",r:"Oceania",gdp:"$1.7T",gdpN:1700,inf:"4.1%",infN:4.1,dbt:"53%",dbtN:53,pop:"26.5M",pg:"1.8%",cur:"AUD",fx:"1.53",idx:"ASX 7,845",idc:"+0.22%",ex:["⛏ Iron Ore","🛢 LNG","🐄 Beef"],im:["🚗 Vehicles","🛢 Oil","⚙️ Machinery"],snt:0.68,sl:"Positive",h:[1390,1330,1550,1730,1700,1700,1720,1700],sum:"Resilient economy with strong China demand for iron ore and LNG. Critical minerals boom — lithium, cobalt, nickel — positions Australia as a key supplier for the global green energy transition.",lat:-25,lon:133},
+  KR:{n:"South Korea",f:"🇰🇷",r:"East Asia",gdp:"$1.7T",gdpN:1700,inf:"2.8%",infN:2.8,dbt:"54%",dbtN:54,pop:"51.7M",pg:"-0.1%",cur:"KRW",fx:"1325",idx:"KOSPI 2,742",idc:"+0.35%",ex:["💻 Semiconductors","🚗 Vehicles","📱 Electronics"],im:["🛢 Energy","⚙️ Machinery","🌾 Food"],snt:0.66,sl:"Positive",h:[1650,1631,1800,1800,1665,1709,1720,1700],sum:"Technology powerhouse home to Samsung and SK Hynix. Semiconductor cycle recovery is boosting exports. K-pop and Korean content drive a growing cultural economy. World's lowest fertility rate is the key long-term risk.",lat:37,lon:128},
+  MX:{n:"Mexico",f:"🇲🇽",r:"North America",gdp:"$1.3T",gdpN:1300,inf:"4.5%",infN:4.5,dbt:"49%",dbtN:49,pop:"130M",pg:"0.9%",cur:"MXN",fx:"17.1",idx:"BMV 57,400",idc:"+0.08%",ex:["🚗 Vehicles","⚙️ Electronics","🛢 Oil"],im:["⚙️ Machinery","⚡ Electronics","🧪 Chemicals"],snt:0.59,sl:"Neutral",h:[1270,1076,1270,1293,1323,1323,1322,1300],sum:"Benefiting enormously from nearshoring as companies diversify from China. EV and electronics manufacturing investment surging in northern states. USMCA provides stable access to the massive US market.",lat:23,lon:-102},
+  SA:{n:"Saudi Arabia",f:"🇸🇦",r:"Middle East",gdp:"$1.1T",gdpN:1100,inf:"1.6%",infN:1.6,dbt:"26%",dbtN:26,pop:"35.9M",pg:"1.9%",cur:"SAR",fx:"3.75",idx:"TADAWUL 11,650",idc:"+0.42%",ex:["🛢 Crude Oil","⛽ Petrochemicals","💊 Plastics"],im:["⚙️ Machinery","🚗 Vehicles","📦 Electronics"],snt:0.72,sl:"Positive",h:[793,700,765,833,1109,1061,1070,1100],sum:"Aggressively diversifying from oil through Vision 2030. NEOM megacity, entertainment, and tourism attract global investment. Aramco remains one of the world's most profitable companies. Low debt enables massive transformation.",lat:25,lon:45},
+  RU:{n:"Russia",f:"🇷🇺",r:"Eastern Europe",gdp:"$1.9T",gdpN:1900,inf:"7.4%",infN:7.4,dbt:"21%",dbtN:21,pop:"144M",pg:"-0.4%",cur:"RUB",fx:"89.3",idx:"MOEX 3,280",idc:"+0.65%",ex:["🛢 Oil & Gas","🌾 Wheat","💎 Metals"],im:["⚙️ Machinery","📦 Electronics","🚗 Vehicles"],snt:0.22,sl:"Negative",h:[1700,1474,1476,1779,2244,1858,1900,1900],sum:"War economy shows resilience from oil revenues and defense spending but faces structural isolation. Western sanctions redirected trade toward China and India. Long-term technology access and demographics pose serious risks.",lat:60,lon:90},
+  TR:{n:"Turkey",f:"🇹🇷",r:"Western Asia",gdp:"$1.1T",gdpN:1100,inf:"68.5%",infN:68.5,dbt:"32%",dbtN:32,pop:"85.3M",pg:"0.7%",cur:"TRY",fx:"32.1",idx:"BIST 9,840",idc:"+1.8%",ex:["🚗 Vehicles","⚙️ Machinery","👕 Textiles"],im:["🛢 Energy","⚙️ Machinery","🔩 Metals"],snt:0.44,sl:"Neutral",h:[761,720,800,815,905,1030,1100,1100],sum:"Battling high inflation now corrected by aggressive rate hikes. Lira stabilizing. Turkey's unique NATO membership while maintaining Russia-Ukraine neutrality creates significant geopolitical leverage and trade opportunities.",lat:39,lon:35},
+  ID:{n:"Indonesia",f:"🇮🇩",r:"Southeast Asia",gdp:"$1.4T",gdpN:1400,inf:"2.8%",infN:2.8,dbt:"39%",dbtN:39,pop:"277M",pg:"0.9%",cur:"IDR",fx:"15700",idx:"IDX 7,320",idc:"+0.33%",ex:["🛢 Coal","🌴 Palm Oil","💎 Nickel"],im:["🛢 Oil","⚙️ Machinery","📦 Electronics"],snt:0.69,sl:"Positive",h:[1119,1059,1159,1186,1319,1319,1370,1400],sum:"ASEAN's largest economy rich in critical minerals including nickel for EV batteries. New capital Nusantara signals long-term vision. Young population and rising middle class drive strong domestic consumption growth.",lat:-1,lon:117},
+  AR:{n:"Argentina",f:"🇦🇷",r:"South America",gdp:"$0.64T",gdpN:640,inf:"276%",infN:276,dbt:"87%",dbtN:87,pop:"46.3M",pg:"0.8%",cur:"ARS",fx:"860",idx:"MERVAL 1.25M",idc:"+2.1%",ex:["🌾 Soybeans","🐂 Beef","🍇 Wine"],im:["⚙️ Machinery","🧪 Chemicals","📦 Electronics"],snt:0.31,sl:"Negative",h:[449,383,490,631,754,632,641,640],sum:"Under President Milei pursuing radical economic shock therapy — slashing spending, deregulating, targeting dollarization. Hyperinflation above 200% is the core crisis. Vaca Muerta shale reserves offer a potential long-term energy lifeline.",lat:-35,lon:-65},
+  NG:{n:"Nigeria",f:"🇳🇬",r:"West Africa",gdp:"$0.47T",gdpN:470,inf:"29.9%",infN:29.9,dbt:"38%",dbtN:38,pop:"224M",pg:"2.5%",cur:"NGN",fx:"1560",idx:"NGX 98,200",idc:"+1.2%",ex:["🛢 Crude Oil","🌾 Cocoa","💎 Minerals"],im:["⚙️ Machinery","📦 Chemicals","🍚 Food"],snt:0.35,sl:"Negative",h:[376,432,448,511,477,476,477,470],sum:"Africa's largest economy facing severe inflation, currency depreciation, and fuel subsidy removal shocks. Tinubu administration's reforms target stability. Oil sector revival and fintech growth are bright spots.",lat:9,lon:8},
+  ZA:{n:"South Africa",f:"🇿🇦",r:"Southern Africa",gdp:"$0.38T",gdpN:380,inf:"5.6%",infN:5.6,dbt:"72%",dbtN:72,pop:"60.6M",pg:"1.1%",cur:"ZAR",fx:"18.7",idx:"JSE 73,100",idc:"-0.15%",ex:["💎 Gold","🔩 Platinum","🌾 Agriculture"],im:["🛢 Oil","⚙️ Machinery","📦 Electronics"],snt:0.38,sl:"Negative",h:[368,335,419,422,405,399,380,380],sum:"Struggles with chronic power outages, unemployment over 32%, and post-ANC political uncertainty. Mining sector remains vital. G20 presidency and strong financial services sector provide measured growth opportunities.",lat:-30,lon:25},
+  EG:{n:"Egypt",f:"🇪🇬",r:"North Africa",gdp:"$0.36T",gdpN:360,inf:"35.7%",infN:35.7,dbt:"93%",dbtN:93,pop:"105M",pg:"1.7%",cur:"EGP",fx:"30.9",idx:"EGX 26,100",idc:"+0.88%",ex:["🛢 Oil","🌀 Suez Canal","🌿 Agriculture"],im:["🌾 Wheat","⚙️ Machinery","🧪 Chemicals"],snt:0.29,sl:"Negative",h:[304,361,387,426,477,396,396,360],sum:"Faces severe economic pressures: record inflation, weakening pound, IMF-mandated reforms. Suez Canal revenues hit by Red Sea shipping diversions. IMF $8B deal provides a critical stabilization lifeline.",lat:27,lon:30},
+  IT:{n:"Italy",f:"🇮🇹",r:"Southern Europe",gdp:"$2.1T",gdpN:2100,inf:"2.7%",infN:2.7,dbt:"140%",dbtN:140,pop:"58.9M",pg:"-0.3%",cur:"EUR",fx:"1.09",idx:"FTSE MIB 33,800",idc:"+0.41%",ex:["🚗 Vehicles","🍷 Wine","👗 Fashion"],im:["🛢 Energy","⚙️ Machinery","🌾 Food"],snt:0.55,sl:"Neutral",h:[2009,1889,2107,2214,2169,2170,2100,2100],sum:"Stabilized under PM Meloni with ECB support preventing debt crisis. Tourism and luxury goods remain pillars of growth. EU recovery fund implementation accelerates infrastructure and green transition investment.",lat:42,lon:13},
+  PK:{n:"Pakistan",f:"🇵🇰",r:"South Asia",gdp:"$0.34T",gdpN:340,inf:"20.7%",infN:20.7,dbt:"78%",dbtN:78,pop:"231M",pg:"1.9%",cur:"PKR",fx:"279",idx:"KSE 70,200",idc:"+0.95%",ex:["👕 Textiles","🌾 Rice","⚽ Sports Goods"],im:["🛢 Oil","⚙️ Machinery","🌾 Food"],snt:0.28,sl:"Negative",h:[278,278,348,383,341,341,340,340],sum:"Recovering from a severe balance of payments crisis with IMF support. Inflation declining from peaks but remains elevated. Political instability weighs on investment. CPEC infrastructure investment continues from China.",lat:30,lon:70},
+};
+
+let curISO=null, cmpList=[], hmOn=false, hmMetric='gdp', _hmRange=null;
+
+// ISO3 → ISO2 mapping for GeoJSON
+const ISO3MAP={USA:'US',CHN:'CN',DEU:'DE',JPN:'JP',GBR:'GB',IND:'IN',FRA:'FR',BRA:'BR',CAN:'CA',AUS:'AU',KOR:'KR',MEX:'MX',SAU:'SA',RUS:'RU',TUR:'TR',IDN:'ID',ARG:'AR',NGA:'NG',ZAF:'ZA',EGY:'EG',ITA:'IT',PAK:'PK'};
+
+const ISO2MAP=Object.fromEntries(Object.entries(ISO3MAP).map(([iso3,iso2])=>[iso2,iso3]));
+const WB_CODES=Object.values(ISO2MAP).join(';');
+
+function countryList(){
+  return Object.entries(CD).map(([iso,d])=>({iso,...d}));
+}
+
+function compactNumber(n, digits=1){
+  return new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:digits}).format(n);
+}
+
+function formatMoneyUSD(n){
+  if(!Number.isFinite(n)) return 'n/a';
+  if(n>=1e12) return `$${(n/1e12).toFixed(1)}T`;
+  if(n>=1e9) return `$${(n/1e9).toFixed(1)}B`;
+  return `$${compactNumber(n)}`;
+}
+
+function formatPopulation(n){
+  if(!Number.isFinite(n)) return 'n/a';
+  if(n>=1e9) return `${(n/1e9).toFixed(2)}B`;
+  if(n>=1e6) return `${(n/1e6).toFixed(1)}M`;
+  return compactNumber(n,0);
+}
+
+function formatPercent(n, digits=1){
+  return Number.isFinite(n) ? `${n.toFixed(digits)}%` : 'n/a';
+}
+
+function formatFx(n){
+  if(!Number.isFinite(n)) return 'n/a';
+  const digits=n>=100?2:n>=10?3:4;
+  return n.toFixed(digits);
+}
+
+function latestYear(d){
+  return [d.gdpYear,d.infYear,d.dbtYear,d.popYear,d.pgYear,d.growthYear].filter(Number.isFinite).sort((a,b)=>b-a)[0]||null;
+}
+
+function freshnessLabel(d){
+  const years=[d.gdpYear,d.infYear,d.dbtYear,d.popYear,d.pgYear].filter(Number.isFinite);
+  if(!years.length) return 'Source data pending';
+  const newest=Math.max(...years), oldest=Math.min(...years);
+  return newest===oldest ? `WB ${newest}` : `WB ${oldest}-${newest}`;
+}
+
+function scoreSentiment(d){
+  let s=0.5;
+  if(Number.isFinite(d.growthN)) s+=Math.max(-0.18,Math.min(0.18,d.growthN/20));
+  if(Number.isFinite(d.infN)) s+=d.infN<=4?0.12:d.infN<=8?0.02:d.infN<=15?-0.1:-0.2;
+  if(Number.isFinite(d.dbtN)) s+=d.dbtN<=60?0.08:d.dbtN<=100?0.02:d.dbtN<=150?-0.08:-0.14;
+  if(Number.isFinite(parseFloat(d.pg))) s+=parseFloat(d.pg)>=0?0.05:-0.05;
+  return Math.max(0.06,Math.min(0.94,s));
+}
+
+function sentimentLabel(v){
+  if(v>=0.75) return 'Very Positive';
+  if(v>=0.6) return 'Positive';
+  if(v>=0.4) return 'Neutral';
+  if(v>=0.25) return 'Negative';
+  return 'Very Negative';
+}
+
+function buildSummary(d){
+  const parts=[];
+  if(d.gdpYear) parts.push(`GDP ${d.gdp} in ${d.gdpYear}`);
+  if(d.growthYear&&Number.isFinite(d.growthN)) parts.push(`real growth ${formatPercent(d.growthN,1)} in ${d.growthYear}`);
+  if(d.infYear&&Number.isFinite(d.infN)) parts.push(`inflation ${formatPercent(d.infN,1)} in ${d.infYear}`);
+  if(d.dbtYear&&Number.isFinite(d.dbtN)) parts.push(`debt at ${formatPercent(d.dbtN,1)} of GDP in ${d.dbtYear}`);
+  if(d.popYear&&Number.isFinite(d.popN)) parts.push(`population ${d.pop} in ${d.popYear}`);
+  if(d.fxDate&&d.cur&&d.fx) parts.push(`1 USD = ${d.fx} ${d.cur} on ${d.fxDate}`);
+  return parts.length ? `Latest source-backed snapshot: ${parts.join(', ')}.` : d.sum;
+}
+
+function groupIndicatorRows(rows){
+  const grouped={};
+  for(const row of rows||[]){
+    const iso=ISO3MAP[row.countryiso3code];
+    if(!iso || row.value==null) continue;
+    (grouped[iso] ||= []).push({year:Number(row.date),value:Number(row.value)});
+  }
+  for(const points of Object.values(grouped)) points.sort((a,b)=>b.year-a.year);
+  return grouped;
+}
+
+async function fetchWBIndicator(code, mrv=1){
+  const res=await fetch(`https://api.worldbank.org/v2/country/${WB_CODES}/indicator/${code}?format=json&per_page=2000&mrv=${mrv}`);
+  if(!res.ok) throw new Error(`World Bank ${code} failed`);
+  const json=await res.json();
+  return Array.isArray(json)&&Array.isArray(json[1]) ? json[1] : [];
+}
+
+async function loadMacroData(){
+  try{
+    const [gdpRows,infRows,dbtRows,popRows,pgRows,growthRows]=await Promise.all([
+      fetchWBIndicator('NY.GDP.MKTP.CD',8),
+      fetchWBIndicator('FP.CPI.TOTL.ZG',2),
+      fetchWBIndicator('GC.DOD.TOTL.GD.ZS',2),
+      fetchWBIndicator('SP.POP.TOTL',2),
+      fetchWBIndicator('SP.POP.GROW',2),
+      fetchWBIndicator('NY.GDP.MKTP.KD.ZG',2)
+    ]);
+    const gdp=groupIndicatorRows(gdpRows), inf=groupIndicatorRows(infRows), dbt=groupIndicatorRows(dbtRows), pop=groupIndicatorRows(popRows), pg=groupIndicatorRows(pgRows), growth=groupIndicatorRows(growthRows);
+    for(const [iso,d] of Object.entries(CD)){
+      const gdpPts=(gdp[iso]||[]).slice(0,8).reverse();
+      if(gdpPts.length){
+        const last=gdpPts[gdpPts.length-1];
+        d.h=gdpPts.map(p=>p.value/1e9);
+        d.gdpN=last.value/1e9;
+        d.gdp=formatMoneyUSD(last.value);
+        d.gdpYear=last.year;
+      }
+      if((inf[iso]||[])[0]){
+        d.infN=inf[iso][0].value;
+        d.inf=formatPercent(d.infN,1);
+        d.infYear=inf[iso][0].year;
+      }
+      if((dbt[iso]||[])[0]){
+        d.dbtN=dbt[iso][0].value;
+        d.dbt=formatPercent(d.dbtN,1);
+        d.dbtYear=dbt[iso][0].year;
+      }
+      if((pop[iso]||[])[0]){
+        d.popN=pop[iso][0].value;
+        d.pop=formatPopulation(d.popN);
+        d.popYear=pop[iso][0].year;
+      }
+      if((pg[iso]||[])[0]){
+        d.pgN=pg[iso][0].value;
+        d.pg=formatPercent(d.pgN,1);
+        d.pgYear=pg[iso][0].year;
+      }
+      if((growth[iso]||[])[0]){
+        d.growthN=growth[iso][0].value;
+        d.growth=formatPercent(d.growthN,1);
+        d.growthYear=growth[iso][0].year;
+      }
+      d.snt=scoreSentiment(d);
+      d.sl=sentimentLabel(d.snt);
+      d.sum=buildSummary(d);
+    }
+    _hmRange=null;
+    buildMarkers();
+    if(curISO) openPan(curISO);
+    renderCmp();
+    if(geoData) applyPolys(curISO);
+  }catch(err){
+    console.warn('Macro refresh unavailable', err);
+  }
+}
+
+async function loadFxData(){
+  try{
+    const currencies=[...new Set(countryList().map(c=>c.cur).filter(Boolean))].filter(c=>c!=='USD');
+    const res=await fetch(`https://api.frankfurter.app/latest?from=USD&to=${currencies.join(',')}`);
+    if(!res.ok) throw new Error('FX refresh failed');
+    const json=await res.json();
+    for(const d of Object.values(CD)){
+      const rate=d.cur==='USD' ? 1 : json.rates?.[d.cur];
+      if(!Number.isFinite(rate)) continue;
+      d.fxN=rate;
+      d.fx=formatFx(rate);
+      d.fxDate=json.date||null;
+      d.sum=buildSummary(d);
+    }
+    if(curISO) openPan(curISO);
+  }catch(err){
+    console.warn('FX refresh unavailable', err);
+  }
+}
+
+
+function byISO(raw){
+  if(!raw) return null;
+  const u=raw.toUpperCase();
+  if(CD[u]) return {iso:u,...CD[u]};
+  const mapped=ISO3MAP[u];
+  if(mapped&&CD[mapped]) return {iso:mapped,...CD[mapped]};
+  return null;
+}
+
+// ═══════════════════════════════════════
+// THREE.JS + THREE-GLOBE
+// ═══════════════════════════════════════
+const wrap = document.getElementById('gw');
+const W = ()=>wrap.clientWidth, H = ()=>wrap.clientHeight;
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2.5));
+renderer.setSize(W(),H());
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, W()/H(), 0.1, 3000);
+camera.position.z = 280;
+
+// Background starfield
+(()=>{
+  const geo=new THREE.BufferGeometry(), v=[], s=[];
+  for(let i=0;i<14000;i++){
+    const phi=Math.acos(2*Math.random()-1), theta=Math.random()*Math.PI*2, r=700+Math.random()*500;
+    v.push(r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi), r*Math.sin(phi)*Math.sin(theta));
+    s.push(Math.random()*1.8+0.2);
+  }
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+  geo.setAttribute('size',new THREE.BufferAttribute(new Float32Array(s),1));
+  scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:0.7,transparent:true,opacity:0.8,sizeAttenuation:false})));
+})();
+
+// Lighting — cinematic quality
+const ambient=new THREE.AmbientLight(0x162040,2.2); scene.add(ambient);
+const sun=new THREE.DirectionalLight(0xfff5e0,3.8); sun.castShadow=true; sun.shadow.mapSize.setScalar(2048); scene.add(sun);
+const fill=new THREE.DirectionalLight(0x1a3aff,0.45); fill.position.set(-8,-3,2); scene.add(fill);
+const rim=new THREE.DirectionalLight(0x4488ff,0.3); rim.position.set(0,8,-5); scene.add(rim);
+
+function updateSun(){
+  const now=new Date(), h=now.getUTCHours()+now.getUTCMinutes()/60;
+  const angle=(h/24)*Math.PI*2-Math.PI;
+  const doy=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5);
+  const decl=23.45*Math.PI/180*Math.sin(2*Math.PI/365*(doy-81));
+  sun.position.set(Math.sin(angle)*600, Math.sin(decl)*250, Math.cos(angle)*600);
+}
+updateSun();
+
+// ── THREE-GLOBE ──
+const globe = new ThreeGlobe({waitForGlobeReady:true, animateIn:true})
+  .globeImageUrl('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg')
+  .bumpImageUrl('https://unpkg.com/three-globe/example/img/earth-topology.png')
+  .showAtmosphere(true)
+  .atmosphereColor('#1a52ff')
+  .atmosphereAltitude(0.2);
+
+// Night lights (city lights on dark side)
+const nightTex = new THREE.TextureLoader();
+nightTex.load('https://unpkg.com/three-globe/example/img/earth-night.jpg', tex=>{
+  // We'll blend via the globe's material directly
+  // The three-globe library handles this natively via globeImageUrl
+});
+
+scene.add(globe);
+
+// Clouds
+const cloudGeo=new THREE.SphereGeometry(101.8,64,64);
+const cloudMat=new THREE.MeshPhongMaterial({transparent:true,opacity:0.25,depthWrite:false,shininess:0});
+const clouds=new THREE.Mesh(cloudGeo,cloudMat);
+new THREE.TextureLoader().load('https://unpkg.com/three-globe/example/img/earth-clouds.png',t=>{cloudMat.map=t;cloudMat.needsUpdate=true;});
+scene.add(clouds);
+
+// Specular ocean shimmer (extra sphere with specular only material)
+const specGeo=new THREE.SphereGeometry(100.3,64,64);
+const specMat=new THREE.MeshPhongMaterial({color:0x000000,specular:new THREE.Color(0x224488),shininess:80,transparent:true,opacity:0.35,depthWrite:false});
+new THREE.TextureLoader().load('https://unpkg.com/three-globe/example/img/earth-water.png',t=>{specMat.specularMap=t;specMat.needsUpdate=true;});
+scene.add(new THREE.Mesh(specGeo,specMat));
+
+// GeoJSON country polygons
+let geoData=null;
+const GEO_URL='https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson';
+fetch(GEO_URL).then(r=>r.json()).then(data=>{
+  geoData=data;
+  applyPolys(null);
+}).catch(()=>console.warn('GeoJSON unavailable, using markers only'));
+
+function hmColor(n){
+  const s=[[0,[20,55,140]],[0.2,[60,120,220]],[0.45,[0,200,240]],[0.7,[255,170,0]],[1,[255,60,60]]];
+  for(let i=1;i<s.length;i++){
+    if(n<=s[i][0]){
+      const t=(n-s[i-1][0])/(s[i][0]-s[i-1][0]);
+      const a=s[i-1][1],b=s[i][1];
+      return `rgba(${~~(a[0]+(b[0]-a[0])*t)},${~~(a[1]+(b[1]-a[1])*t)},${~~(a[2]+(b[2]-a[2])*t)},0.68)`;
+    }
+  }
+  return 'rgba(255,60,60,0.68)';
+}
+
+function normMetric(d){
+  if(!_hmRange){
+    const vals=Object.values(CD).map(x=>hmMetric==='gdp'?x.gdpN:hmMetric==='inflation'?x.infN:hmMetric==='debt'?x.dbtN:parseFloat(x.pg)||0);
+    _hmRange={mn:Math.min(...vals),mx:Math.max(...vals)};
+  }
+  const v=hmMetric==='gdp'?d.gdpN:hmMetric==='inflation'?d.infN:hmMetric==='debt'?d.dbtN:parseFloat(d.pg)||0;
+  return (v-_hmRange.mn)/(_hmRange.mx-_hmRange.mn||1);
+}
+
+function applyPolys(hiISO){
+  if(!geoData) return;
+  globe
+    .polygonsData(geoData.features)
+    .polygonCapColor(f=>{
+      const iso2=f.properties.ISO_A2, iso3=f.properties.ADM0_A3;
+      const hi=iso2===hiISO||iso3===hiISO;
+      if(hi) return 'rgba(0,212,255,0.6)';
+      if(hmOn){
+        const d=byISO(iso2)||byISO(iso3);
+        if(d) return hmColor(normMetric(d));
+        return 'rgba(80,100,140,0.12)';
+      }
+      return 'rgba(255,255,255,0.0)';
+    })
+    .polygonSideColor(()=>'rgba(0,0,0,0)')
+    .polygonStrokeColor(f=>{
+      const iso2=f.properties.ISO_A2, iso3=f.properties.ADM0_A3;
+      if(iso2===hiISO||iso3===hiISO) return '#00d4ff';
+      return 'rgba(100,150,255,0.16)';
+    })
+    .polygonAltitude(f=>{
+      const iso2=f.properties.ISO_A2, iso3=f.properties.ADM0_A3;
+      return (iso2===hiISO||iso3===hiISO)?0.014:0.001;
+    })
+    .onPolygonClick(f=>{
+      const d=byISO(f.properties.ISO_A2)||byISO(f.properties.ADM0_A3);
+      if(d) openPan(d.iso);
+    })
+    .onPolygonHover(f=>{
+      const tip=document.getElementById('tip');
+      if(f){
+        const d=byISO(f.properties.ISO_A2)||byISO(f.properties.ADM0_A3);
+        if(d){
+          document.getElementById('ttn').textContent=d.f+' '+d.n;
+          document.getElementById('tts').textContent=d.r+' - GDP '+d.gdp+' - '+freshnessLabel(d);
+          tip.style.display='block';
+          renderer.domElement.style.cursor='pointer';
+          return;
+        }
+      }
+      tip.style.display='none';
+      renderer.domElement.style.cursor='grab';
+    });
+}
+
+// Country flag markers (HTML elements)
+function buildMarkers(){
+  const data=Object.entries(CD).map(([iso,d])=>({lat:d.lat,lng:d.lon,iso,f:d.f,n:d.n,gdpN:d.gdpN}));
+  globe
+    .htmlElementsData(data)
+    .htmlElement(d=>{
+      const sz=d.gdpN>10000?1.3:d.gdpN>2000?1.05:d.gdpN>500?0.85:0.7;
+      const el=document.createElement('div');
+      el.style.cssText=`width:${sz*30}px;height:${sz*30}px;border-radius:50%;border:${sz*1.8}px solid rgba(79,142,247,0.55);background:rgba(4,8,22,0.7);display:flex;align-items:center;justify-content:center;font-size:${sz*14}px;line-height:1;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;box-shadow:0 0 ${sz*10}px rgba(79,142,247,0.28);backdrop-filter:blur(3px);`;
+      el.innerHTML=d.f;
+      el.title=d.n;
+      el.addEventListener('mouseenter',()=>{el.style.transform='scale(1.4)';el.style.borderColor='rgba(0,212,255,0.9)';el.style.boxShadow=`0 0 ${sz*20}px rgba(0,212,255,0.65)`;});
+      el.addEventListener('mouseleave',()=>{el.style.transform='scale(1)';el.style.borderColor='rgba(79,142,247,0.55)';el.style.boxShadow=`0 0 ${sz*10}px rgba(79,142,247,0.28)`;});
+      el.addEventListener('click',e=>{e.stopPropagation();openPan(d.iso);});
+      return el;
+    });
+}
+
+globe.onGlobeReady(()=>{
+  buildMarkers();
+  setTimeout(hideLd,500);
+});
+
+// ── CONTROLS ──
+let drag=false, lx=0, ly=0;
+let rx=0.2, ry=0, tx=0.2, ty=0;
+let zm=280, tzm=280;
+let autoR=true, arTO;
+
+const cvs=renderer.domElement;
+cvs.style.cursor='grab';
+cvs.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY;autoR=false;clearTimeout(arTO);cvs.style.cursor='grabbing';});
+cvs.addEventListener('mousemove',e=>{
+  if(drag){ty+=(e.clientX-lx)*0.004;tx+=(e.clientY-ly)*0.003;tx=Math.max(-1.3,Math.min(1.3,tx));lx=e.clientX;ly=e.clientY;}
+  const tip=document.getElementById('tip');
+  if(tip.style.display==='block'){tip.style.left=(e.clientX+15)+'px';tip.style.top=(e.clientY-8)+'px';}
+});
+cvs.addEventListener('mouseup',()=>{drag=false;arTO=setTimeout(()=>autoR=true,5000);cvs.style.cursor='grab';});
+cvs.addEventListener('mouseleave',()=>{drag=false;document.getElementById('tip').style.display='none';});
+cvs.addEventListener('wheel',e=>{tzm+=e.deltaY*0.16;tzm=Math.max(120,Math.min(520,tzm));autoR=false;clearTimeout(arTO);arTO=setTimeout(()=>autoR=true,3000);},{passive:true});
+
+let ltx=0,lty=0,ltd=0;
+cvs.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;ltx=e.touches[0].clientX;lty=e.touches[0].clientY;}if(e.touches.length===2){ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}autoR=false;},{passive:true});
+cvs.addEventListener('touchmove',e=>{if(e.touches.length===1&&drag){ty+=(e.touches[0].clientX-ltx)*0.005;tx+=(e.touches[0].clientY-lty)*0.004;tx=Math.max(-1.3,Math.min(1.3,tx));ltx=e.touches[0].clientX;lty=e.touches[0].clientY;}if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);tzm-=(d-ltd)*0.5;tzm=Math.max(120,Math.min(520,tzm));ltd=d;}},{passive:true});
+cvs.addEventListener('touchend',()=>{drag=false;arTO=setTimeout(()=>autoR=true,3000);});
+
+// ── ANIMATE ──
+let tick=0;
+(function loop(){
+  requestAnimationFrame(loop);
+  tick+=0.006;
+  if(autoR) ty+=0.001;
+  rx+=(tx-rx)*0.07; ry+=(ty-ry)*0.07; zm+=(tzm-zm)*0.07;
+  globe.rotation.x=rx; globe.rotation.y=ry;
+  clouds.rotation.x=rx; clouds.rotation.y=ry+tick*0.04;
+  camera.position.z=zm;
+  updateSun();
+  renderer.render(scene,camera);
+})();
+
+window.addEventListener('resize',()=>{
+  camera.aspect=W()/H();camera.updateProjectionMatrix();renderer.setSize(W(),H(),false);
+});
+
+// ═══════════════════════════════════════
+// PANEL
+// ═══════════════════════════════════════
+function openPan(iso){
+  curISO=iso;
+  const d=CD[iso]; if(!d) return;
+  document.getElementById('pfl').textContent=d.f;
+  document.getElementById('pnm').textContent=d.n;
+  document.getElementById('prg').textContent=d.r+' - '+d.cur+' - '+freshnessLabel(d);
+  document.getElementById('gdpTrendLabel').textContent=d.gdpYear ? `GDP Trend (${Math.max((d.gdpYear||0)-7,0)}-${d.gdpYear})` : 'GDP Trend (Latest 8 Years)';
+
+  const M=[
+    {l:'GDP',v:d.gdp,c:'var(--ab)'},
+    {l:'Inflation',v:d.inf,c:d.infN>10?'var(--ar)':d.infN>5?'var(--aa)':'var(--ag)'},
+    {l:'Debt / GDP',v:d.dbt,c:d.dbtN>150?'var(--ar)':d.dbtN>90?'var(--aa)':'var(--ag)'},
+    {l:'USD / '+d.cur,v:d.fx,c:'var(--ap)'},
+    {l:'Population',v:d.pop,c:'var(--ac)'},
+    {l:'Pop Growth',v:d.pg,c:parseFloat(d.pg)>=0?'var(--ag)':'var(--ar)'},
+    {l:'GDP Growth',v:d.growth||'n/a',c:Number.isFinite(d.growthN)?(d.growthN>=0?'var(--ag)':'var(--ar)'):'var(--tm)'},
+    {l:'Latest Data',v:String(latestYear(d)||'n/a'),c:'var(--aa)'},
+  ];
+  document.getElementById('mg').innerHTML=M.map(m=>`<div class="mc"><div class="ml">${m.l}</div><div class="mv" style="color:${m.c}">${m.v}</div></div>`).join('');
+
+  drawSpk(d.h);
+
+  const sc=d.snt,bc=sc>0.6?'bp':sc<0.4?'bn':'bx',fc=sc>0.6?'var(--ag)':sc<0.4?'var(--ar)':'#666';
+  document.getElementById('sentw').innerHTML=`<div class="sentr"><span class="sentl">Market Sentiment</span><span class="bdg ${bc}">${d.sl}</span></div><div class="stk"><div class="stkf" style="width:${sc*100}%;background:${fc}"></div></div>`;
+
+  const cc=['var(--ab)','var(--ac)','var(--ap)'];
+  document.getElementById('trw').innerHTML=`<div class="tc"><div class="th2">Exports</div>${d.ex.map((e,i)=>`<div class="ti"><div class="td" style="background:${cc[i]}"></div>${e}</div>`).join('')}</div><div class="tc"><div class="th2">Imports</div>${d.im.map((e,i)=>`<div class="ti"><div class="td" style="background:${cc[i]}"></div>${e}</div>`).join('')}</div>`;
+
+  const at=document.getElementById('aitx'); at.textContent='';
+  let i=0; const iv=setInterval(()=>{if(i<d.sum.length){at.textContent+=d.sum[i++];}else clearInterval(iv);},15);
+
+  const pan=document.getElementById('pan');
+  pan.style.display='block';
+  pan.classList.remove('in'); void pan.offsetWidth; pan.classList.add('in');
+
+  ty=-(d.lon||0)*Math.PI/180;
+  tx=(d.lat||0)*Math.PI/180*0.45;
+  tzm=185; autoR=false; clearTimeout(arTO); arTO=setTimeout(()=>autoR=true,7000);
+  if(geoData) applyPolys(iso);
+}
+
+function closePan(){
+  document.getElementById('pan').style.display='none';
+  curISO=null; autoR=true;
+  if(geoData) applyPolys(null);
+}
+
+function drawSpk(h){
+  const c=document.getElementById('spk');
+  const W2=c.parentElement.clientWidth-20,H2=52;
+  const dpr=window.devicePixelRatio||1;
+  c.width=W2*dpr;c.height=H2*dpr;c.style.width=W2+'px';c.style.height=H2+'px';
+  const ctx=c.getContext('2d');ctx.scale(dpr,dpr);
+  const mn=Math.min(...h)*0.96,mx=Math.max(...h)*1.04;
+  const pad=4,fw=W2-pad*2,fh=H2-pad*2;
+  const pts=h.map((v,i)=>({x:pad+i*(fw/(h.length-1)),y:pad+fh-((v-mn)/(mx-mn))*fh}));
+  const g=ctx.createLinearGradient(0,0,0,H2);g.addColorStop(0,'rgba(79,142,247,0.38)');g.addColorStop(1,'rgba(79,142,247,0)');
+  ctx.beginPath();ctx.moveTo(pts[0].x,H2);pts.forEach(p=>ctx.lineTo(p.x,p.y));ctx.lineTo(pts[pts.length-1].x,H2);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='rgba(79,142,247,.92)';ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.stroke();
+  const lp=pts[pts.length-1];ctx.beginPath();ctx.arc(lp.x,lp.y,3,0,Math.PI*2);ctx.fillStyle='#00d4ff';ctx.fill();
+}
+
+// ═══════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════
+const SE=document.getElementById('si'),SR=document.getElementById('sr');
+SE.addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase().trim();
+  if(!q){SR.style.display='none';return;}
+  const m=countryList().filter(c=>c.n.toLowerCase().includes(q)||c.iso.toLowerCase().includes(q)).slice(0,6);
+  if(!m.length){SR.style.display='none';return;}
+  SR.innerHTML=m.map(c=>`<div class="sri" onclick="selC('${c.iso}')"><span style="font-size:18px">${c.f}</span><div><div style="font-weight:500">${c.n}</div><div style="font-size:10px;color:var(--ts)">${c.r} · ${c.gdp}</div></div></div>`).join('');
+  SR.style.display='block';
+});
+function selC(iso){SE.value='';SR.style.display='none';openPan(iso);}
+document.addEventListener('click',e=>{if(!e.target.closest('#sw'))SR.style.display='none';});
+
+// ═══════════════════════════════════════
+// HEATMAP
+// ═══════════════════════════════════════
+function toggleHM(){
+  hmOn=!hmOn;_hmRange=null;
+  document.getElementById('hmbtn').classList.toggle('on',hmOn);
+  document.getElementById('hmsel').classList.toggle('show',hmOn);
+  document.getElementById('hmleg').classList.toggle('show',hmOn);
+  if(geoData)applyPolys(curISO);
+}
+function changeHM(v){hmMetric=v;_hmRange=null;if(geoData)applyPolys(curISO);}
+
+// ═══════════════════════════════════════
+// COMPARE
+// ═══════════════════════════════════════
+function addCmp(){if(!curISO||cmpList.includes(curISO))return;if(cmpList.length>=4)cmpList.shift();cmpList.push(curISO);renderCmp();document.getElementById('cmp').style.display='block';}
+function toggleCmp(){const c=document.getElementById('cmp');c.style.display=c.style.display==='none'||!c.style.display?'block':'none';renderCmp();}
+function renderCmp(){
+  const cg=document.getElementById('cmpg');
+  if(!cmpList.length){cg.innerHTML='<div style="color:var(--tm);font-size:12px;padding:8px">Open a country and press "Add to Compare"</div>';return;}
+  cg.innerHTML=cmpList.map(iso=>{const d=CD[iso];return `<div class="cmpc"><div class="cmpcn">${d.f} ${d.n}</div><div class="cmprow"><span class="cmprl">GDP</span><span>${d.gdp}</span></div><div class="cmprow"><span class="cmprl">Inflation</span><span>${d.inf}</span></div><div class="cmprow"><span class="cmprl">Debt/GDP</span><span>${d.dbt}</span></div><div class="cmprow"><span class="cmprl">Population</span><span>${d.pop}</span></div><div class="cmprow"><span class="cmprl">GDP Growth</span><span>${d.growth||'n/a'}</span></div></div>`;}).join('');
+}
+
+// ═══════════════════════════════════════
+// TICKERS
+// ═══════════════════════════════════════
+function paintTicker(id, value, digits=2, grouped=false){
+  const el=document.getElementById(id);
+  if(!el || !Number.isFinite(value)) return;
+  const prev=Number(el.dataset.value||value);
+  el.dataset.value=String(value);
+  el.textContent=grouped ? Number(value).toLocaleString('en-US',{maximumFractionDigits:digits,minimumFractionDigits:digits}) : Number(value).toFixed(digits);
+  el.style.color=value>prev?'var(--ag)':value<prev?'var(--ar)':'var(--aa)';
+  el.style.transform='scale(1.1)';
+  setTimeout(()=>el.style.transform='',220);
+}
+
+const LIVE_MARKETS={
+  fx:{
+    t0:{type:'inverse-rate',key:'EUR',digits:4},
+    t1:{type:'inverse-rate',key:'GBP',digits:4},
+    t2:{type:'rate',key:'JPY',digits:2},
+    t4:{type:'rate',key:'INR',digits:2},
+    t5:{type:'rate',key:'CNY',digits:3},
+  },
+  cryptoPoll:{
+    t3:{key:'bitcoin',digits:0,grouped:true},
+    t6:{key:'ethereum',digits:0,grouped:true},
+    t7:{key:'solana',digits:2,grouped:false},
+    t8:{key:'binancecoin',digits:2,grouped:false},
+    t9:{key:'ripple',digits:4,grouped:false},
+    t10:{key:'cardano',digits:4,grouped:false},
+    t11:{key:'dogecoin',digits:4,grouped:false},
+  },
+  kraken:{
+    'XBT/USD':{id:'t3',digits:0,grouped:true},
+    'ETH/USD':{id:'t6',digits:0,grouped:true},
+    'SOL/USD':{id:'t7',digits:2,grouped:false},
+    'XRP/USD':{id:'t9',digits:4,grouped:false},
+    'ADA/USD':{id:'t10',digits:4,grouped:false},
+    'DOGE/USD':{id:'t11',digits:4,grouped:false},
+  }
+};
+
+let krakenSocket=null;
+let krakenReconnectTO=null;
+
+function updateLiveLabel(text){
+  const el=document.querySelector('#sb .sbll');
+  if(el) el.textContent=text;
+}
+
+function connectKrakenStream(){
+  if(krakenSocket && (krakenSocket.readyState===WebSocket.OPEN || krakenSocket.readyState===WebSocket.CONNECTING)) return;
+  try{
+    krakenSocket=new WebSocket('wss://ws.kraken.com/v2');
+    krakenSocket.addEventListener('open',()=>{
+      updateLiveLabel('Markets Live');
+      krakenSocket.send(JSON.stringify({
+        method:'subscribe',
+        params:{
+          channel:'ticker',
+          symbol:Object.keys(LIVE_MARKETS.kraken)
+        }
+      }));
+    });
+    krakenSocket.addEventListener('message',evt=>{
+      let msg;
+      try{ msg=JSON.parse(evt.data); }catch{ return; }
+      if(msg.channel!=='ticker' || !Array.isArray(msg.data)) return;
+      for(const row of msg.data){
+        const pair=row.symbol;
+        const target=LIVE_MARKETS.kraken[pair];
+        const last=Number(row.last ?? row.last_price ?? row.mark ?? row.bid ?? row.ask);
+        if(target && Number.isFinite(last)) paintTicker(target.id,last,target.digits,target.grouped);
+      }
+    });
+    krakenSocket.addEventListener('close',()=>{
+      updateLiveLabel('Markets Hybrid');
+      if(krakenReconnectTO) clearTimeout(krakenReconnectTO);
+      krakenReconnectTO=setTimeout(connectKrakenStream,4000);
+    });
+    krakenSocket.addEventListener('error',()=>{ try{krakenSocket.close();}catch{} });
+  }catch(err){
+    console.warn('Kraken stream unavailable', err);
+  }
+}
+
+async function refreshLiveStrip(){
+  try{
+    const [fxRes,cryptoRes]=await Promise.all([
+      fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY,INR,CNY'),
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple,cardano,dogecoin&vs_currencies=usd')
+    ]);
+    if(fxRes.ok){
+      const fx=await fxRes.json();
+      for(const [id,cfg] of Object.entries(LIVE_MARKETS.fx)){
+        const raw=Number(fx.rates?.[cfg.key]);
+        if(!Number.isFinite(raw)) continue;
+        const value=cfg.type==='inverse-rate' ? 1/raw : raw;
+        paintTicker(id,value,cfg.digits,false);
+      }
+    }
+    if(cryptoRes.ok){
+      const crypto=await cryptoRes.json();
+      for(const [id,cfg] of Object.entries(LIVE_MARKETS.cryptoPoll)){
+        const value=Number(crypto[cfg.key]?.usd);
+        if(Number.isFinite(value)) paintTicker(id,value,cfg.digits,cfg.grouped);
+      }
+    }
+  }catch(err){
+    console.warn('Live strip refresh unavailable', err);
+    updateLiveLabel('Markets Latest');
+  }
+}
+
+loadMacroData();
+loadFxData();
+refreshLiveStrip();
+connectKrakenStream();
+setInterval(loadFxData, 1000*60*30);
+setInterval(loadMacroData, 1000*60*60*6);
+setInterval(refreshLiveStrip, 1000*60);
+
+// ═══════════════════════════════════════
+// LOADING
+// ═══════════════════════════════════════
+function hideLd(){const e=document.getElementById('ld');e.classList.add('out');setTimeout(()=>e.style.display='none',950);}
+setTimeout(hideLd,4000);
+</script>
+</body>
+</html>
