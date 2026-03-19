@@ -93,6 +93,14 @@ html,body{width:100%;height:100%;background:#020408;color:var(--tp);font-family:
 .th2{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--tm);margin-bottom:5px;}
 .ti{font-size:11px;color:var(--ts);padding:2px 0;display:flex;align-items:center;gap:5px;}
 .td{width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.ib{background:var(--gb3);border:1px solid var(--gbd);border-radius:11px;padding:10px;}
+.ir{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:11px;border-bottom:1px solid rgba(255,255,255,.04);}
+.ir:last-child{border-bottom:none;padding-bottom:0;}
+.ik{color:var(--ts);}
+.iv{color:var(--tp);text-align:right;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.chip{padding:5px 8px;border-radius:999px;background:rgba(79,142,247,.1);border:1px solid rgba(79,142,247,.18);font-size:10px;color:#dbe8ff;}
 .aib{background:linear-gradient(135deg,rgba(79,142,247,.08),rgba(0,212,255,.04));border:1px solid rgba(79,142,247,.17);border-radius:11px;padding:12px;}
 .aihd{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--ab);}
 .aidot{width:6px;height:6px;border-radius:50%;background:var(--ac);animation:pulse 1.4s ease-in-out infinite;}
@@ -112,17 +120,18 @@ html,body{width:100%;height:100%;background:#020408;color:var(--tp);font-family:
 .cmpx{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--ts);cursor:pointer;font-size:15px;}
 
 /* STATS BAR */
-#sb{position:fixed;bottom:0;left:0;right:0;height:40px;background:rgba(2,4,8,.88);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 18px;z-index:300;overflow-x:auto;overflow-y:hidden;gap:0;scrollbar-width:none;}
+#sb{position:fixed;bottom:0;left:0;right:0;height:52px;background:rgba(2,4,8,.88);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;padding:0 18px;z-index:300;overflow-x:auto;overflow-y:hidden;gap:0;scrollbar-width:none;}
 #sb::-webkit-scrollbar{display:none;}
 .sbll{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--tm);margin-right:8px;}
 .ldot{width:5px;height:5px;border-radius:50%;background:var(--ag);animation:blink 2s ease-in-out infinite;flex-shrink:0;margin-right:6px;}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-.si2{display:flex;align-items:center;gap:6px;padding:0 14px;border-right:1px solid rgba(255,255,255,.05);font-size:11px;white-space:nowrap;}
-.st2{color:var(--ts);}
+.si2{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 14px;border-right:1px solid rgba(255,255,255,.05);font-size:11px;white-space:nowrap;min-width:110px;height:100%;}
+.st2{color:var(--ts);font-size:10px;}
+.ss2{color:var(--tm);font-size:9px;line-height:1;}
 .sv{font-weight:600;font-family:'Syne',sans-serif;transition:color .3s,transform .25s;}
 
 /* HINT */
-#hint{position:fixed;bottom:50px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tm);background:rgba(4,8,18,.75);backdrop-filter:blur(8px);border:1px solid var(--gbd);border-radius:20px;padding:5px 14px;pointer-events:none;animation:hf 5.5s ease forwards;}
+#hint{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--tm);background:rgba(4,8,18,.75);backdrop-filter:blur(8px);border:1px solid var(--gbd);border-radius:20px;padding:5px 14px;pointer-events:none;animation:hf 5.5s ease forwards;}
 @keyframes hf{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
 ::-webkit-scrollbar{width:3px;}
 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px;}
@@ -176,10 +185,16 @@ html,body{width:100%;height:100%;background:#020408;color:var(--tp);font-family:
     <div class="mg" id="mg"></div>
     <div class="sec" id="gdpTrendLabel">GDP Trend (Latest 8 Years)</div>
     <div class="spw"><canvas id="spk" height="52"></canvas></div>
+    <div class="sec">Country Profile</div>
+    <div class="ig" id="profileGrid"></div>
     <div class="sec">Market Sentiment</div>
     <div class="sentw" id="sentw"></div>
+    <div class="sec">Structural Indicators</div>
+    <div class="ig" id="structGrid"></div>
     <div class="sec">Trade</div>
     <div class="trw" id="trw"></div>
+    <div class="sec">Connectivity</div>
+    <div class="ib" id="chipBox"></div>
     <div class="sec">Economic Brief</div>
     <div class="aib"><div class="aihd"><div class="aidot"></div>Source-backed Brief</div><div class="aitx" id="aitx">Loading latest macro data...</div></div>
     <button class="cmpb" onclick="addCmp()">+ Add to Compare</button>
@@ -194,18 +209,18 @@ html,body{width:100%;height:100%;background:#020408;color:var(--tp);font-family:
 
 <div id="sb">
   <span class="sbll">Markets Live</span><div class="ldot"></div>
-  <div class="si2"><span class="st2">EUR/USD</span><span class="sv" id="t0" style="color:var(--ag)">1.0924</span></div>
-  <div class="si2"><span class="st2">GBP/USD</span><span class="sv" id="t1" style="color:var(--ag)">1.2641</span></div>
-  <div class="si2"><span class="st2">USD/JPY</span><span class="sv" id="t2" style="color:var(--ar)">149.82</span></div>
-  <div class="si2"><span class="st2">BTC/USD</span><span class="sv" id="t3" style="color:var(--aa)">68,241</span></div>
-  <div class="si2"><span class="st2">USD/INR</span><span class="sv" id="t4" style="color:var(--ag)">83.10</span></div>
-  <div class="si2"><span class="st2">USD/CNY</span><span class="sv" id="t5" style="color:var(--ag)">7.24</span></div>
-  <div class="si2"><span class="st2">ETH/USD</span><span class="sv" id="t6" style="color:var(--aa)">3,520</span></div>
-  <div class="si2"><span class="st2">SOL/USD</span><span class="sv" id="t7" style="color:var(--aa)">178</span></div>
-  <div class="si2"><span class="st2">BNB/USD</span><span class="sv" id="t8" style="color:var(--ab)">595</span></div>
-  <div class="si2"><span class="st2">XRP/USD</span><span class="sv" id="t9" style="color:var(--aa)">0.62</span></div>
-  <div class="si2"><span class="st2">ADA/USD</span><span class="sv" id="t10" style="color:var(--aa)">0.58</span></div>
-  <div class="si2"><span class="st2">DOGE/USD</span><span class="sv" id="t11" style="color:var(--ab)">0.15</span></div>
+  <div class="si2"><span class="st2" id="l0">EUR/USD</span><span class="sv" id="t0" style="color:var(--ag)">1.0924</span><span class="ss2" id="s0">Frankfurter</span></div>
+  <div class="si2"><span class="st2" id="l1">GBP/USD</span><span class="sv" id="t1" style="color:var(--ag)">1.2641</span><span class="ss2" id="s1">Frankfurter</span></div>
+  <div class="si2"><span class="st2" id="l2">USD/JPY</span><span class="sv" id="t2" style="color:var(--ar)">149.82</span><span class="ss2" id="s2">Frankfurter</span></div>
+  <div class="si2"><span class="st2" id="l3">BTC/USD</span><span class="sv" id="t3" style="color:var(--aa)">68,241</span><span class="ss2" id="s3">24h --</span></div>
+  <div class="si2"><span class="st2" id="l4">USD/INR</span><span class="sv" id="t4" style="color:var(--ag)">83.10</span><span class="ss2" id="s4">Frankfurter</span></div>
+  <div class="si2"><span class="st2" id="l5">USD/CNY</span><span class="sv" id="t5" style="color:var(--ag)">7.24</span><span class="ss2" id="s5">Frankfurter</span></div>
+  <div class="si2"><span class="st2" id="l6">ETH/USD</span><span class="sv" id="t6" style="color:var(--aa)">3,520</span><span class="ss2" id="s6">24h --</span></div>
+  <div class="si2"><span class="st2" id="l7">SOL/USD</span><span class="sv" id="t7" style="color:var(--aa)">178</span><span class="ss2" id="s7">24h --</span></div>
+  <div class="si2"><span class="st2" id="l8">BNB/USD</span><span class="sv" id="t8" style="color:var(--ab)">595</span><span class="ss2" id="s8">mcap --</span></div>
+  <div class="si2"><span class="st2" id="l9">XRP/USD</span><span class="sv" id="t9" style="color:var(--aa)">0.62</span><span class="ss2" id="s9">24h --</span></div>
+  <div class="si2"><span class="st2" id="l10">ADA/USD</span><span class="sv" id="t10" style="color:var(--aa)">0.58</span><span class="ss2" id="s10">24h --</span></div>
+  <div class="si2"><span class="st2" id="l11">DOGE/USD</span><span class="sv" id="t11" style="color:var(--ab)">0.15</span><span class="ss2" id="s11">24h --</span></div>
 </div>
 
 <div id="hint">🌍 Drag to rotate · Scroll to zoom · Click any country to explore</div>
@@ -264,11 +279,22 @@ function formatMoneyUSD(n){
   return `$${compactNumber(n)}`;
 }
 
+function formatMoneyFlowUSD(n){
+  if(!Number.isFinite(n)) return 'n/a';
+  const sign=n>0?'+':n<0?'-':'';
+  return `${sign}${formatMoneyUSD(Math.abs(n))}`;
+}
+
 function formatPopulation(n){
   if(!Number.isFinite(n)) return 'n/a';
   if(n>=1e9) return `${(n/1e9).toFixed(2)}B`;
   if(n>=1e6) return `${(n/1e6).toFixed(1)}M`;
   return compactNumber(n,0);
+}
+
+function formatArea(n){
+  if(!Number.isFinite(n)) return 'n/a';
+  return `${compactNumber(n,1)} km2`;
 }
 
 function formatPercent(n, digits=1){
@@ -279,6 +305,16 @@ function formatFx(n){
   if(!Number.isFinite(n)) return 'n/a';
   const digits=n>=100?2:n>=10?3:4;
   return n.toFixed(digits);
+}
+
+function formatChange(n, digits=1){
+  if(!Number.isFinite(n)) return '--';
+  const sign=n>0?'+':'';
+  return `${sign}${n.toFixed(digits)}%`;
+}
+
+function escapeHtml(v){
+  return String(v ?? '').replace(/[&<>"']/g, ch=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
 }
 
 function latestYear(d){
@@ -315,9 +351,56 @@ function buildSummary(d){
   if(d.growthYear&&Number.isFinite(d.growthN)) parts.push(`real growth ${formatPercent(d.growthN,1)} in ${d.growthYear}`);
   if(d.infYear&&Number.isFinite(d.infN)) parts.push(`inflation ${formatPercent(d.infN,1)} in ${d.infYear}`);
   if(d.dbtYear&&Number.isFinite(d.dbtN)) parts.push(`debt at ${formatPercent(d.dbtN,1)} of GDP in ${d.dbtYear}`);
+  if(d.unempYear&&Number.isFinite(d.unempN)) parts.push(`unemployment ${formatPercent(d.unempN,1)} in ${d.unempYear}`);
+  if(d.tradeYear&&Number.isFinite(d.tradeN)) parts.push(`trade openness ${formatPercent(d.tradeN,1)} of GDP in ${d.tradeYear}`);
   if(d.popYear&&Number.isFinite(d.popN)) parts.push(`population ${d.pop} in ${d.popYear}`);
+  if(d.internetYear&&Number.isFinite(d.internetN)) parts.push(`internet usage ${formatPercent(d.internetN,1)} in ${d.internetYear}`);
   if(d.fxDate&&d.cur&&d.fx) parts.push(`1 USD = ${d.fx} ${d.cur} on ${d.fxDate}`);
   return parts.length ? `Latest source-backed snapshot: ${parts.join(', ')}.` : d.sum;
+}
+
+function infoRows(rows){
+  return rows.map(row=>`<div class="ir"><span class="ik">${escapeHtml(row.k)}</span><span class="iv">${escapeHtml(row.v)}</span></div>`).join('');
+}
+
+function renderProfile(d){
+  const location=[d.subregion,d.region].filter(Boolean).join(' / ') || d.r || 'n/a';
+  const rowsA=[
+    {k:'Capital',v:(d.capitals||[]).join(', ')||'n/a'},
+    {k:'Subregion',v:location},
+    {k:'Area',v:formatArea(d.areaN)},
+  ];
+  const rowsB=[
+    {k:'Languages',v:(d.languageList||[]).slice(0,3).join(', ')||'n/a'},
+    {k:'Timezones',v:(d.timezones||[]).slice(0,2).join(', ')||'n/a'},
+    {k:'Borders',v:Number.isFinite(d.borderCount)?String(d.borderCount):'n/a'},
+  ];
+  document.getElementById('profileGrid').innerHTML=`<div class="ib">${infoRows(rowsA)}</div><div class="ib">${infoRows(rowsB)}</div>`;
+}
+
+function renderStructure(d){
+  const left=[
+    {k:'Unemployment',v:d.unemp || 'n/a'},
+    {k:'Trade / GDP',v:d.trade || 'n/a'},
+    {k:'FDI Inflows',v:d.fdi || 'n/a'},
+  ];
+  const right=[
+    {k:'Internet Users',v:d.internet || 'n/a'},
+    {k:'Electricity Access',v:d.electricity || 'n/a'},
+    {k:'CO2 / Capita',v:d.co2 || 'n/a'},
+  ];
+  document.getElementById('structGrid').innerHTML=`<div class="ib">${infoRows(left)}</div><div class="ib">${infoRows(right)}</div>`;
+}
+
+function renderChips(d){
+  const chips=[];
+  if((d.capitals||[]).length) chips.push(`Capital: ${d.capitals.join(', ')}`);
+  if((d.timezones||[]).length) chips.push(`TZ: ${d.timezones[0]}`);
+  if(Number.isFinite(d.internetN)) chips.push(`Online ${formatPercent(d.internetN,1)}`);
+  if(Number.isFinite(d.electricityN)) chips.push(`Power ${formatPercent(d.electricityN,1)}`);
+  if(Number.isFinite(d.fdiN)) chips.push(`FDI ${formatMoneyFlowUSD(d.fdiN)}`);
+  if(d.fxDate&&d.cur&&d.fx) chips.push(`FX ${d.fxDate}`);
+  document.getElementById('chipBox').innerHTML=chips.length ? `<div class="chips">${chips.map(chip=>`<span class="chip">${escapeHtml(chip)}</span>`).join('')}</div>` : '<div class="ik">Additional live fields will appear here as sources load.</div>';
 }
 
 function groupIndicatorRows(rows){
@@ -340,15 +423,21 @@ async function fetchWBIndicator(code, mrv=1){
 
 async function loadMacroData(){
   try{
-    const [gdpRows,infRows,dbtRows,popRows,pgRows,growthRows]=await Promise.all([
+    const [gdpRows,infRows,dbtRows,popRows,pgRows,growthRows,unempRows,tradeRows,fdiRows,internetRows,electricityRows,co2Rows]=await Promise.all([
       fetchWBIndicator('NY.GDP.MKTP.CD',8),
       fetchWBIndicator('FP.CPI.TOTL.ZG',2),
       fetchWBIndicator('GC.DOD.TOTL.GD.ZS',2),
       fetchWBIndicator('SP.POP.TOTL',2),
       fetchWBIndicator('SP.POP.GROW',2),
-      fetchWBIndicator('NY.GDP.MKTP.KD.ZG',2)
+      fetchWBIndicator('NY.GDP.MKTP.KD.ZG',2),
+      fetchWBIndicator('SL.UEM.TOTL.ZS',2),
+      fetchWBIndicator('NE.TRD.GNFS.ZS',2),
+      fetchWBIndicator('BX.KLT.DINV.CD.WD',2),
+      fetchWBIndicator('IT.NET.USER.ZS',2),
+      fetchWBIndicator('EG.ELC.ACCS.ZS',2),
+      fetchWBIndicator('EN.ATM.CO2E.PC',2)
     ]);
-    const gdp=groupIndicatorRows(gdpRows), inf=groupIndicatorRows(infRows), dbt=groupIndicatorRows(dbtRows), pop=groupIndicatorRows(popRows), pg=groupIndicatorRows(pgRows), growth=groupIndicatorRows(growthRows);
+    const gdp=groupIndicatorRows(gdpRows), inf=groupIndicatorRows(infRows), dbt=groupIndicatorRows(dbtRows), pop=groupIndicatorRows(popRows), pg=groupIndicatorRows(pgRows), growth=groupIndicatorRows(growthRows), unemp=groupIndicatorRows(unempRows), trade=groupIndicatorRows(tradeRows), fdi=groupIndicatorRows(fdiRows), internet=groupIndicatorRows(internetRows), electricity=groupIndicatorRows(electricityRows), co2=groupIndicatorRows(co2Rows);
     for(const [iso,d] of Object.entries(CD)){
       const gdpPts=(gdp[iso]||[]).slice(0,8).reverse();
       if(gdpPts.length){
@@ -383,6 +472,36 @@ async function loadMacroData(){
         d.growth=formatPercent(d.growthN,1);
         d.growthYear=growth[iso][0].year;
       }
+      if((unemp[iso]||[])[0]){
+        d.unempN=unemp[iso][0].value;
+        d.unemp=formatPercent(d.unempN,1);
+        d.unempYear=unemp[iso][0].year;
+      }
+      if((trade[iso]||[])[0]){
+        d.tradeN=trade[iso][0].value;
+        d.trade=formatPercent(d.tradeN,1);
+        d.tradeYear=trade[iso][0].year;
+      }
+      if((fdi[iso]||[])[0]){
+        d.fdiN=fdi[iso][0].value;
+        d.fdi=formatMoneyFlowUSD(d.fdiN);
+        d.fdiYear=fdi[iso][0].year;
+      }
+      if((internet[iso]||[])[0]){
+        d.internetN=internet[iso][0].value;
+        d.internet=formatPercent(d.internetN,1);
+        d.internetYear=internet[iso][0].year;
+      }
+      if((electricity[iso]||[])[0]){
+        d.electricityN=electricity[iso][0].value;
+        d.electricity=formatPercent(d.electricityN,1);
+        d.electricityYear=electricity[iso][0].year;
+      }
+      if((co2[iso]||[])[0]){
+        d.co2N=co2[iso][0].value;
+        d.co2=`${d.co2N.toFixed(2)} t`;
+        d.co2Year=co2[iso][0].year;
+      }
       d.snt=scoreSentiment(d);
       d.sl=sentimentLabel(d.snt);
       d.sum=buildSummary(d);
@@ -414,6 +533,30 @@ async function loadFxData(){
     if(curISO) openPan(curISO);
   }catch(err){
     console.warn('FX refresh unavailable', err);
+  }
+}
+
+async function loadCountryMeta(){
+  try{
+    const codes=Object.keys(CD).map(iso=>iso.toLowerCase()).join(',');
+    const url=`https://restcountries.com/v3.1/alpha?codes=${codes}&fields=cca2,capital,languages,timezones,area,subregion,continents,borders`;
+    const res=await fetch(url);
+    if(!res.ok) throw new Error('Country metadata refresh failed');
+    const rows=await res.json();
+    for(const row of rows||[]){
+      const d=CD[row.cca2];
+      if(!d) continue;
+      d.capitals=Array.isArray(row.capital)?row.capital:[];
+      d.languageList=row.languages?Object.values(row.languages):[];
+      d.timezones=Array.isArray(row.timezones)?row.timezones:[];
+      d.areaN=Number(row.area);
+      d.subregion=row.subregion||'';
+      d.region=(row.continents||[])[0]||d.r;
+      d.borderCount=Array.isArray(row.borders)?row.borders.length:0;
+    }
+    if(curISO) openPan(curISO);
+  }catch(err){
+    console.warn('Country metadata refresh unavailable', err);
   }
 }
 
@@ -667,12 +810,15 @@ function openPan(iso){
   document.getElementById('mg').innerHTML=M.map(m=>`<div class="mc"><div class="ml">${m.l}</div><div class="mv" style="color:${m.c}">${m.v}</div></div>`).join('');
 
   drawSpk(d.h);
+  renderProfile(d);
 
   const sc=d.snt,bc=sc>0.6?'bp':sc<0.4?'bn':'bx',fc=sc>0.6?'var(--ag)':sc<0.4?'var(--ar)':'#666';
   document.getElementById('sentw').innerHTML=`<div class="sentr"><span class="sentl">Market Sentiment</span><span class="bdg ${bc}">${d.sl}</span></div><div class="stk"><div class="stkf" style="width:${sc*100}%;background:${fc}"></div></div>`;
+  renderStructure(d);
 
   const cc=['var(--ab)','var(--ac)','var(--ap)'];
   document.getElementById('trw').innerHTML=`<div class="tc"><div class="th2">Exports</div>${d.ex.map((e,i)=>`<div class="ti"><div class="td" style="background:${cc[i]}"></div>${e}</div>`).join('')}</div><div class="tc"><div class="th2">Imports</div>${d.im.map((e,i)=>`<div class="ti"><div class="td" style="background:${cc[i]}"></div>${e}</div>`).join('')}</div>`;
+  renderChips(d);
 
   const at=document.getElementById('aitx'); at.textContent='';
   let i=0; const iv=setInterval(()=>{if(i<d.sum.length){at.textContent+=d.sum[i++];}else clearInterval(iv);},15);
@@ -760,6 +906,18 @@ function paintTicker(id, value, digits=2, grouped=false){
   setTimeout(()=>el.style.transform='',220);
 }
 
+function setTickerText(id, text){
+  const el=document.getElementById(id);
+  if(el) el.textContent=text;
+}
+
+function setTickerSub(id, text, tone='var(--tm)'){
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.textContent=text;
+  el.style.color=tone;
+}
+
 const LIVE_MARKETS={
   fx:{
     t0:{type:'inverse-rate',key:'EUR',digits:4},
@@ -769,13 +927,13 @@ const LIVE_MARKETS={
     t5:{type:'rate',key:'CNY',digits:3},
   },
   cryptoPoll:{
-    t3:{key:'bitcoin',digits:0,grouped:true},
-    t6:{key:'ethereum',digits:0,grouped:true},
-    t7:{key:'solana',digits:2,grouped:false},
-    t8:{key:'binancecoin',digits:2,grouped:false},
-    t9:{key:'ripple',digits:4,grouped:false},
-    t10:{key:'cardano',digits:4,grouped:false},
-    t11:{key:'dogecoin',digits:4,grouped:false},
+    t3:{key:'bitcoin',digits:0,grouped:true,subId:'s3'},
+    t6:{key:'ethereum',digits:0,grouped:true,subId:'s6'},
+    t7:{key:'solana',digits:2,grouped:false,subId:'s7'},
+    t8:{key:'binancecoin',digits:2,grouped:false,subId:'s8'},
+    t9:{key:'ripple',digits:4,grouped:false,subId:'s9'},
+    t10:{key:'cardano',digits:4,grouped:false,subId:'s10'},
+    t11:{key:'dogecoin',digits:4,grouped:false,subId:'s11'},
   },
   kraken:{
     'XBT/USD':{id:'t3',digits:0,grouped:true},
@@ -835,7 +993,7 @@ async function refreshLiveStrip(){
   try{
     const [fxRes,cryptoRes]=await Promise.all([
       fetch('https://api.frankfurter.app/latest?from=USD&to=EUR,GBP,JPY,INR,CNY'),
-      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple,cardano,dogecoin&vs_currencies=usd')
+      fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple,cardano,dogecoin&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_last_updated_at=true')
     ]);
     if(fxRes.ok){
       const fx=await fxRes.json();
@@ -844,13 +1002,24 @@ async function refreshLiveStrip(){
         if(!Number.isFinite(raw)) continue;
         const value=cfg.type==='inverse-rate' ? 1/raw : raw;
         paintTicker(id,value,cfg.digits,false);
+        setTickerSub(`s${id.slice(1)}`,fx.date||'Frankfurter');
       }
     }
     if(cryptoRes.ok){
       const crypto=await cryptoRes.json();
       for(const [id,cfg] of Object.entries(LIVE_MARKETS.cryptoPoll)){
-        const value=Number(crypto[cfg.key]?.usd);
+        const row=crypto[cfg.key]||{};
+        const value=Number(row.usd);
         if(Number.isFinite(value)) paintTicker(id,value,cfg.digits,cfg.grouped);
+        const change=Number(row.usd_24h_change);
+        const marketCap=Number(row.usd_market_cap);
+        const tone=change>0?'var(--ag)':change<0?'var(--ar)':'var(--tm)';
+        if(cfg.subId){
+          const subText=id==='t8'&&Number.isFinite(marketCap)
+            ? `mcap ${formatMoneyUSD(marketCap)}`
+            : `24h ${formatChange(change,1)}`;
+          setTickerSub(cfg.subId,subText,tone);
+        }
       }
     }
   }catch(err){
@@ -860,11 +1029,13 @@ async function refreshLiveStrip(){
 }
 
 loadMacroData();
+loadCountryMeta();
 loadFxData();
 refreshLiveStrip();
 connectKrakenStream();
 setInterval(loadFxData, 1000*60*30);
 setInterval(loadMacroData, 1000*60*60*6);
+setInterval(loadCountryMeta, 1000*60*60*24);
 setInterval(refreshLiveStrip, 1000*60);
 
 // ═══════════════════════════════════════
